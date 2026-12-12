@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { ContactForm } from "@/components/ContactPill";
+import styles from "./typography.module.css";
 
 const serif = localFont({ src: "../../fonts/InstrumentSerif-Italic.woff2", weight: "400", style: "italic", display: "swap", variable: "--workflow-serif" });
 const description = "I help engineering and technical service firms cut the back-and-forth behind quotes and client requests, so your team has more time for billable work.";
@@ -38,7 +39,7 @@ const copy = {
     measure: ["How we’ll know it worked", "How we", "measure", "the difference."],
     questions: ["Did customers get a useful answer sooner?", "Did staff spend fewer minutes chasing it?", "Four weeks later, does the team still use the new process on a busy day?"],
     measureNote: "We measure response time and staff time before and after. Then we look at what the time saved could make room for, like more billable work or delaying a hire.",
-    contact: ["Next step", "Let’s look at one request that took too long.", "Or write to", "What kind of request takes too long to answer?"],
+    contact: { availability: "Open to a few pilot projects", headline: ["Let’s find one", "workflow worth", "improving."], intro: "No complicated AI strategy required. Let’s start with one problem worth solving.", form: "Let’s discuss your workflow", formIntro: "Tell me a little about your team and the task that eats the most time. I’ll get back to you personally.", placeholder: "What does your team do every day that feels repetitive?" },
     footer: "Independent practice, not affiliated with or endorsed by any employer.",
   },
   es: {
@@ -66,7 +67,7 @@ const copy = {
     measure: ["Cómo sabremos si funcionó", "Cómo", "medimos", "la diferencia."],
     questions: ["¿Los clientes recibieron una respuesta útil antes?", "¿El equipo dedicó menos tiempo a buscar información?", "Cuatro semanas después, ¿el equipo sigue usando el proceso en un día de mucho trabajo?"],
     measureNote: "Medimos el tiempo de respuesta y el tiempo de trabajo antes y después. Luego vemos qué permite hacer ese tiempo recuperado, como asumir más trabajo facturable o posponer una contratación.",
-    contact: ["Próximo paso", "Veamos una solicitud que tomó demasiado tiempo.", "O escríbeme a", "¿Qué tipo de solicitud tarda demasiado en responderse?"],
+    contact: { availability: "Disponible para algunos proyectos piloto", headline: ["Busquemos un", "proceso que valga", "la pena mejorar."], intro: "No hace falta una estrategia de IA complicada. Empecemos con un problema que valga la pena resolver.", form: "Hablemos de tu proceso", formIntro: "Cuéntame un poco sobre tu equipo y la tarea que más tiempo les quita. Te responderé personalmente.", placeholder: "¿Qué tarea repetitiva hace tu equipo cada día?" },
     footer: "Práctica independiente, sin afiliación ni respaldo de empleadores.",
   },
 } as const;
@@ -79,13 +80,13 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visi
 const asset = "/images/consultant/";
 const email = "jmariano19@gmail.com";
 
-function CTA({ children, avatar = false, tone = "dark", from }: { children: string; avatar?: boolean; tone?: "dark" | "blue"; from: string }) {
+function CTA({ children, avatar = false, from }: { children: string; avatar?: boolean; from: string }) {
   return (
-    <a href={from === "Footer" ? "#walkthrough-form" : "#contact"} data-ga-event="consulting_cta" data-ga-category="consulting" data-ga-label={from}
-      className={"inline-flex min-h-[46px] max-w-full items-center justify-center gap-2.5 rounded-full py-1.5 pr-4 text-center text-sm font-medium text-white hover:opacity-85 " + (avatar ? "pl-1.5 " : "pl-4 ") + (tone === "blue" ? "bg-[#06589e] " : "bg-[#111] ") + focus}>
+    <a href="#contact" data-ga-event="consulting_cta" data-ga-category="consulting" data-ga-label={from}
+      className={"inline-flex min-h-[46px] max-w-full items-center justify-center gap-2.5 rounded-full py-1.5 pr-4 text-center text-sm font-medium text-white hover:opacity-85 " + (avatar ? "pl-1.5 " : "pl-4 ") + "bg-[#111] " + focus}>
       {avatar && <Image src={asset + "avatar.png"} width={40} height={40} alt="" className="size-10 shrink-0 rounded-full" priority={from === "Hero"} />}
       <span>{children}</span>
-      {(from !== "Footer") && <Image src={asset + (avatar ? "cta-arrow.svg" : "plan-arrow.svg")} alt="" width={avatar ? 20 : 22} height={avatar ? 20 : 22} className="shrink-0" />}
+      <Image src={asset + (avatar ? "cta-arrow.svg" : "plan-arrow.svg")} alt="" width={avatar ? 20 : 22} height={avatar ? 20 : 22} className="shrink-0" />
     </a>
   );
 }
@@ -109,16 +110,16 @@ export default async function Consultant({searchParams}: {searchParams: Promise<
       <main>
         <section className={width + " pt-12 text-center sm:pt-20 lg:pt-24"}>
           <h1 className="text-balance text-[clamp(2.5rem,6vw,5.25rem)] leading-[0.97] font-semibold tracking-[-0.065em]">
-            {t.title[0]}<span className={accent + " mt-1 block text-[1.07em] tracking-[-0.04em]"}>{t.title[1]}</span>
+            <span className={styles.heroPrimary + " block"}>{t.title[0]}</span><span className={accent + " " + styles.heroAccent + " mt-1 block text-[1.07em] tracking-[-0.04em]"}>{t.title[1]}</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-[830px] text-pretty text-base leading-[1.55] text-[#55534d] sm:text-[22px]">{t.description}</p>
+          <p className={styles.heroCopy + " mx-auto mt-5 max-w-[830px] text-pretty text-base leading-[1.55] text-[#55534d] sm:text-[22px]"}>{t.description}</p>
           <div className="mt-9 sm:mt-11"><CTA avatar from="Hero">{t.cta}</CTA></div>
           <p className="mx-auto mt-4 max-w-[390px] text-sm leading-6 text-[#55534d]">{t.lead}</p>
           <p className="mx-auto mt-10 max-w-[620px] text-sm text-[#3f4f5c]">{t.proof}</p>
         </section>
 
         <section id="example" className={width + " mt-16 scroll-mt-8 sm:mt-24"}>
-          <h2 className={heading + " text-center"}>{t.example[0]} <em className={accent}>{t.example[1]}</em></h2>
+          <h2 className={heading + " " + styles.reveal + " text-center"}>{t.example[0]} <em className={accent}>{t.example[1]}</em></h2>
           <p className={label + " mt-5 text-center text-[#06589e]"}>{t.example[2]}</p>
           {/* The video storyboard is not footage. This text example is the fallback until the final video is available. */}
           <div className="mt-4 grid gap-4 md:grid-cols-2 md:gap-6">
@@ -130,7 +131,7 @@ export default async function Consultant({searchParams}: {searchParams: Promise<
         </section>
 
         <section id="offer" className={width + " mt-20 scroll-mt-8 sm:mt-28"}>
-          <h2 className={heading + " text-center"}>{t.offer[0]} <em className={accent}>{t.offer[1]}</em> {t.offer[2]}</h2>
+          <h2 className={heading + " " + styles.reveal + " text-center"}>{t.offer[0]} <em className={accent}>{t.offer[1]}</em> {t.offer[2]}</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3 sm:mt-11">
             {t.plans.map(([stage, name, details, price, terms, payment, included, next], i) => (
               <article key={stage} className={"flex flex-col rounded-[20px] border p-5 lg:p-[26px] " + (i === 2 ? "border-transparent bg-linear-to-b from-white to-[#dbebfb]" : "border-[#d4d4d4] bg-white")}>
@@ -156,7 +157,7 @@ export default async function Consultant({searchParams}: {searchParams: Promise<
 
         <section id="why-me" className={width + " mt-10 rounded-[30px] bg-white p-6 md:rounded-[50px] md:p-10"}>
           <div className="grid gap-6 md:grid-cols-2 lg:gap-16">
-            <div><p className={label + " text-[#555]"}>{t.why[0]}</p><h2 className={heading + " mt-3"}>{t.why[1]} <em className={accent}>{t.why[2]}</em></h2>
+            <div><p className={label + " text-[#555]"}>{t.why[0]}</p><h2 className={heading + " " + styles.reveal + " mt-3"}>{t.why[1]} <em className={accent}>{t.why[2]}</em></h2>
             <Link href="/" className={"mt-4 inline-block text-sm font-semibold underline underline-offset-4 " + focus}>{t.why[3]} ↗</Link></div>
             <div className="divide-y divide-[#dad7cf] border-y border-[#dad7cf] text-lg leading-snug tracking-tight sm:text-2xl"><p className="py-4">{t.why[4]}</p><p className="py-4">{t.why[5]}</p></div>
           </div>
@@ -165,26 +166,37 @@ export default async function Consultant({searchParams}: {searchParams: Promise<
         </section>
 
         <section id="results" className={width + " my-16 scroll-mt-8 sm:my-24"}>
-          <p className={label + " text-[#555]"}>{t.measure[0]}</p><h2 className={heading + " mt-3"}>{t.measure[1]} <em className={accent}>{t.measure[2]}</em> {t.measure[3]}</h2>
+          <p className={label + " text-[#555]"}>{t.measure[0]}</p><h2 className={heading + " " + styles.reveal + " mt-3"}>{t.measure[1]} <em className={accent}>{t.measure[2]}</em> {t.measure[3]}</h2>
           <ol className="mt-7 grid gap-4 md:grid-cols-3">{t.questions.map((q, i) => <li key={q} className="rounded-[20px] bg-white p-6"><span className="text-3xl font-semibold text-[#06589e]" aria-hidden>{i + 1}</span><p className="mt-3 text-xl leading-snug tracking-tight">{q}</p></li>)}</ol>
           <p className="mt-5 max-w-[65ch] text-sm leading-relaxed text-[#55534d] sm:text-base">{t.measureNote}</p>
         </section>
 
-        <section id="contact" className="scroll-mt-0 bg-[#111] text-white">
-          <div className={width + " grid gap-9 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:gap-16 lg:py-24"}>
-            <div><p className={label + " text-white/70"}>{t.contact[0]}</p><h2 className={heading + " mt-5"}>{t.contact[1]}</h2>
-              <div className="mt-6"><CTA avatar tone="blue" from="Footer">{t.cta}</CTA></div>
-              <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/70">{t.lead}</p>
-              <p className="mt-2 text-sm">{t.contact[2]} <a className={"underline underline-offset-4 " + focus} href={"mailto:" + email}>{email}</a></p>
+        <section id="contact" className="mx-auto mb-7 w-[calc(100%_-_40px)] max-w-[1304px] scroll-mt-5 sm:w-[calc(100%_-_64px)]">
+          <div className="grid items-center gap-8 rounded-[28px] bg-[#171717] p-5 text-white sm:p-8 lg:min-h-[670px] lg:grid-cols-[minmax(0,1fr)_minmax(0,389px)] lg:gap-14 lg:rounded-[46px] lg:p-[46px] lg:pl-[80px]">
+            <div className="px-2 py-5 sm:px-0 lg:py-8">
+              <p className="flex items-center gap-2.5 text-[17px] text-[#a3a3a3] lg:text-[19px]">
+                <span className="relative size-3 shrink-0"><Image src={asset + "availability-sparkle.svg"} alt="" width={32} height={32} className="absolute top-1/2 left-1/2 size-8 max-w-none -translate-x-1/2 -translate-y-1/2" /></span>
+                {t.contact.availability}
+              </p>
+              <h2 className="mt-4 max-w-[15ch] text-[clamp(2.55rem,6vw,5.5rem)] leading-[0.98] font-bold tracking-[-0.055em]">
+                {t.contact.headline.map((line, i) => <span key={line} className={styles.contactLine + " block"} data-step={i}>{line}{i < 2 ? " " : ""}</span>)}
+              </h2>
+              <p className="mt-6 max-w-[52ch] text-base leading-[1.4] text-[#aaa] sm:text-xl">{t.contact.intro}</p>
+              <div className="mt-8 flex max-w-[593px] flex-wrap items-center gap-x-8 gap-y-3 border-t border-[#383838] pt-5 text-sm text-[#a3a3a3]">
+                <a className={"hover:text-white " + focus} href={"mailto:" + email}>{email}</a>
+                <a className={"inline-flex items-center gap-1 underline underline-offset-4 hover:text-white " + focus} href="https://www.linkedin.com/in/jeffrey-mariano-0b28722a/" target="_blank" rel="noopener noreferrer">LinkedIn<Image src={asset + "external-arrow.svg"} alt="" width={10} height={10} /></a>
+              </div>
             </div>
-            <div id="walkthrough-form" className="scroll-mt-5 rounded-3xl bg-[#252525] p-5 sm:p-6">
-              <ContactForm source="consulting" tone="dark" locale={lang} placeholder={t.contact[3]} />
+            <div id="walkthrough-form" className="scroll-mt-5 rounded-[22px] bg-[#222] p-5 sm:rounded-[28px] sm:p-7 lg:min-h-[535px] lg:py-10">
+              <h3 className="max-w-[16ch] px-1 text-[27px] leading-tight font-bold tracking-[-0.035em]">{t.contact.form}</h3>
+              <p className="mt-2 mb-6 px-1 text-[15px] leading-[1.5] text-[#aaa]">{t.contact.formIntro}</p>
+              <ContactForm source="consulting" tone="dark" locale={lang} placeholder={t.contact.placeholder} />
             </div>
           </div>
         </section>
       </main>
-      <footer className="border-t border-white/15 bg-[#111] text-white">
-        <div className={width + " flex flex-wrap justify-between gap-3 py-7 text-xs text-white/70"}>
+      <footer className="text-[#55534d]">
+        <div className={width + " flex flex-wrap justify-between gap-3 border-t border-[#dad7cf] py-6 text-xs"}>
           <p>© {new Date().getFullYear()} Jeff Mariano · {t.footer}</p>
           <Link href="/" className={"underline underline-offset-4 " + focus}>{t.why[3]}</Link>
         </div>
