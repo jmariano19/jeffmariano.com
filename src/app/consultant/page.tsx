@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Instrument_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import { ContactForm } from "@/components/ContactPill";
 
-const serif = Instrument_Serif({ weight: "400", style: "italic", subsets: ["latin"], display: "swap", variable: "--workflow-serif" });
+const serif = localFont({ src: "../../fonts/InstrumentSerif-Italic.woff2", weight: "400", style: "italic", display: "swap", variable: "--workflow-serif" });
 const description = "I help engineering and technical service firms cut the back-and-forth behind quotes and client requests, so your team has more time for billable work.";
 export const metadata: Metadata = {
   title: "Workflow Partner for engineering and technical service firms",

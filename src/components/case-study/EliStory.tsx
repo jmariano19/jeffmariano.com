@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { Caveat } from "next/font/google";
+import localFont from "next/font/local";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 
-const hand = Caveat({ subsets: ["latin"], weight: ["500", "700"] });
+const hand = localFont({ src: "../../fonts/Caveat.woff2", weight: "500 700", display: "swap" });
 
 /**
  * Eli's interactive story.
