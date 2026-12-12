@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { ContactForm } from "@/components/ContactPill";
 import styles from "./typography.module.css";
+import ConsultantMotion from "./ConsultantMotion";
 
 const serif = localFont({ src: "../../fonts/InstrumentSerif-Italic.woff2", weight: "400", style: "italic", display: "swap", variable: "--workflow-serif" });
 const description = "I help engineering and technical service firms cut the back-and-forth behind quotes and client requests, so your team has more time for billable work.";
@@ -95,7 +96,7 @@ export default async function Consultant({searchParams}: {searchParams: Promise<
   const lang = (await searchParams).lang === "es" ? "es" : "en";
   const t = copy[lang];
   return (
-    <div id="top" lang={lang} className={serif.variable + " min-h-screen bg-[#f6f5f1] font-[family-name:var(--font-inter)] text-[#111]"}>
+    <ConsultantMotion lang={lang} className={serif.variable + " min-h-screen bg-[#f6f5f1] font-[family-name:var(--font-inter)] text-[#111]"}>
       <header className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-10 sm:py-10">
         <Link href="/" className={"text-xl font-bold " + focus}>Jeff Mariano</Link>
         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
@@ -119,7 +120,7 @@ export default async function Consultant({searchParams}: {searchParams: Promise<
         </section>
 
         <section id="example" className={width + " mt-16 scroll-mt-8 sm:mt-24"}>
-          <h2 className={heading + " " + styles.reveal + " text-center"}>{t.example[0]} <em className={accent}>{t.example[1]}</em></h2>
+          <h2 data-type-reveal className={heading + " " + styles.reveal + " text-center"}>{t.example[0]} <em className={accent}>{t.example[1]}</em></h2>
           <p className={label + " mt-5 text-center text-[#06589e]"}>{t.example[2]}</p>
           {/* The video storyboard is not footage. This text example is the fallback until the final video is available. */}
           <div className="mt-4 grid gap-4 md:grid-cols-2 md:gap-6">
@@ -131,7 +132,7 @@ export default async function Consultant({searchParams}: {searchParams: Promise<
         </section>
 
         <section id="offer" className={width + " mt-20 scroll-mt-8 sm:mt-28"}>
-          <h2 className={heading + " " + styles.reveal + " text-center"}>{t.offer[0]} <em className={accent}>{t.offer[1]}</em> {t.offer[2]}</h2>
+          <h2 data-type-reveal className={heading + " " + styles.reveal + " text-center"}>{t.offer[0]} <em className={accent}>{t.offer[1]}</em> {t.offer[2]}</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3 sm:mt-11">
             {t.plans.map(([stage, name, details, price, terms, payment, included, next], i) => (
               <article key={stage} className={"flex flex-col rounded-[20px] border p-5 lg:p-[26px] " + (i === 2 ? "border-transparent bg-linear-to-b from-white to-[#dbebfb]" : "border-[#d4d4d4] bg-white")}>
@@ -157,7 +158,7 @@ export default async function Consultant({searchParams}: {searchParams: Promise<
 
         <section id="why-me" className={width + " mt-10 rounded-[30px] bg-white p-6 md:rounded-[50px] md:p-10"}>
           <div className="grid gap-6 md:grid-cols-2 lg:gap-16">
-            <div><p className={label + " text-[#555]"}>{t.why[0]}</p><h2 className={heading + " " + styles.reveal + " mt-3"}>{t.why[1]} <em className={accent}>{t.why[2]}</em></h2>
+            <div><p className={label + " text-[#555]"}>{t.why[0]}</p><h2 data-type-reveal className={heading + " " + styles.reveal + " mt-3"}>{t.why[1]} <em className={accent}>{t.why[2]}</em></h2>
             <Link href="/" className={"mt-4 inline-block text-sm font-semibold underline underline-offset-4 " + focus}>{t.why[3]} ↗</Link></div>
             <div className="divide-y divide-[#dad7cf] border-y border-[#dad7cf] text-lg leading-snug tracking-tight sm:text-2xl"><p className="py-4">{t.why[4]}</p><p className="py-4">{t.why[5]}</p></div>
           </div>
@@ -166,7 +167,7 @@ export default async function Consultant({searchParams}: {searchParams: Promise<
         </section>
 
         <section id="results" className={width + " my-16 scroll-mt-8 sm:my-24"}>
-          <p className={label + " text-[#555]"}>{t.measure[0]}</p><h2 className={heading + " " + styles.reveal + " mt-3"}>{t.measure[1]} <em className={accent}>{t.measure[2]}</em> {t.measure[3]}</h2>
+          <p className={label + " text-[#555]"}>{t.measure[0]}</p><h2 data-type-reveal className={heading + " " + styles.reveal + " mt-3"}>{t.measure[1]} <em className={accent}>{t.measure[2]}</em> {t.measure[3]}</h2>
           <ol className="mt-7 grid gap-4 md:grid-cols-3">{t.questions.map((q, i) => <li key={q} className="rounded-[20px] bg-white p-6"><span className="text-3xl font-semibold text-[#06589e]" aria-hidden>{i + 1}</span><p className="mt-3 text-xl leading-snug tracking-tight">{q}</p></li>)}</ol>
           <p className="mt-5 max-w-[65ch] text-sm leading-relaxed text-[#55534d] sm:text-base">{t.measureNote}</p>
         </section>
@@ -178,7 +179,7 @@ export default async function Consultant({searchParams}: {searchParams: Promise<
                 <span className="relative size-3 shrink-0"><Image src={asset + "availability-sparkle.svg"} alt="" width={32} height={32} className="absolute top-1/2 left-1/2 size-8 max-w-none -translate-x-1/2 -translate-y-1/2" /></span>
                 {t.contact.availability}
               </p>
-              <h2 className="mt-4 max-w-[15ch] text-[clamp(2.55rem,6vw,5.5rem)] leading-[0.98] font-bold tracking-[-0.055em]">
+              <h2 data-type-reveal className={"mt-4 max-w-[15ch] text-[clamp(2.55rem,6vw,5.5rem)] leading-[0.98] font-bold tracking-[-0.055em]"}>
                 {t.contact.headline.map((line, i) => <span key={line} className={styles.contactLine + " block"} data-step={i}>{line}{i < 2 ? " " : ""}</span>)}
               </h2>
               <p className="mt-6 max-w-[52ch] text-base leading-[1.4] text-[#aaa] sm:text-xl">{t.contact.intro}</p>
@@ -201,6 +202,6 @@ export default async function Consultant({searchParams}: {searchParams: Promise<
           <Link href="/" className={"underline underline-offset-4 " + focus}>{t.why[3]}</Link>
         </div>
       </footer>
-    </div>
+    </ConsultantMotion>
   );
 }

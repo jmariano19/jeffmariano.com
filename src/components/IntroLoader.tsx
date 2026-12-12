@@ -18,6 +18,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
  */
 
 export const LOADER_DONE_EVENT = "intro-loader:done";
+export const LOADER_REVEALED_EVENT = "intro-loader:revealed";
 
 type Mode = "home" | "logo";
 type Overlay = { id: number; mode: Mode; covered: boolean };
@@ -212,6 +213,7 @@ export default function IntroLoader() {
   function finish() {
     document.documentElement.style.overflow = "";
     busy.current = false;
+    window.dispatchEvent(new Event(LOADER_REVEALED_EVENT));
   }
 
   return (
@@ -219,6 +221,7 @@ export default function IntroLoader() {
       {overlay && (
         <motion.div
           key={overlay.id}
+          data-site-intro=""
           role="status"
           aria-label={overlay.mode === "home" ? "Jeff Mariano, AI Experience Designer" : "Loading"}
           className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111111] text-[#d9d9d9] font-[family-name:var(--font-inter)]"
