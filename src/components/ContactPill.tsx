@@ -24,17 +24,23 @@ export function ContactForm({
   roomy = false,
   tone = "light",
   source,
-  placeholder = "Message",
+  placeholder,
+  locale = "en",
 }: {
   /** Tags the email subject, e.g. "consulting" for messages from /consultant. */
   source?: string;
   placeholder?: string;
+  locale?: "en" | "es";
   autoFocus?: boolean;
   roomy?: boolean;
   /** "dark" is the footer panel style: gray fields and a white pill button. */
   tone?: "light" | "dark";
 }) {
   const dark = tone === "dark";
+  const es = locale === "es";
+  const labels = es ? { name: "Nombre", email: "Correo electrónico", message: "Mensaje" } : { name: "Name", email: "Email", message: "Message" };
+  const sendError = es ? "No se pudo enviar. Inténtalo de nuevo o escríbeme directamente." : "Couldn’t send right now. Please try again.";
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -70,21 +76,21 @@ export function ContactForm({
       setMessage("");
     } catch (err) {
       setStatus("error");
-      setError(err instanceof Error ? err.message : "Couldn't send right now. Please try again.");
+      setError(!es && err instanceof Error ? err.message : sendError);
     }
   }
 
   if (status === "sent") {
     return (
       <div className={`px-2 text-center ${roomy ? "py-16" : "py-8"}`} role="status">
-        <p className="text-[20px] font-semibold tracking-[-0.03em]">Thanks, message sent.</p>
-        <p className={`mt-2 text-[15px] ${dark ? "text-white/60" : "text-black/60"}`}>I&apos;ll get back to you soon.</p>
+        <p className="text-[20px] font-semibold tracking-[-0.03em]">{es ? "Gracias. Tu mensaje se envió." : "Thanks, message sent."}</p>
+        <p className={`mt-2 text-[15px] ${dark ? "text-white/60" : "text-black/60"}`}>{es ? "Te responderé pronto." : "I’ll get back to you soon."}</p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
           className="mt-5 text-[15px] underline underline-offset-4 hover:opacity-60"
         >
-          Send another
+          {es ? "Enviar otro" : "Send another"}
         </button>
       </div>
     );
@@ -97,22 +103,22 @@ export function ContactForm({
 
   return (
     <form onSubmit={submit} noValidate className={`flex flex-col ${dark ? "gap-4" : roomy ? "gap-3" : "gap-[14px]"}`}>
-      <label className="sr-only" htmlFor={`${id}-name`}>Name</label>
+      <label className="sr-only" htmlFor={`${id}-name`}>{labels.name}</label>
       <input
         ref={nameRef}
         id={`${id}-name`}
         className={`${field} ${lineH}`}
-        placeholder="Name"
+        placeholder={labels.name}
         autoComplete="name"
         maxLength={120}
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
-      <label className="sr-only" htmlFor={`${id}-email`}>Email</label>
+      <label className="sr-only" htmlFor={`${id}-email`}>{labels.email}</label>
       <input
         id={`${id}-email`}
         className={`${field} ${lineH}`}
-        placeholder="Email"
+        placeholder={labels.email}
         type="email"
         autoComplete="email"
         inputMode="email"
@@ -120,11 +126,11 @@ export function ContactForm({
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
-      <label className="sr-only" htmlFor={`${id}-message`}>Message</label>
+      <label className="sr-only" htmlFor={`${id}-message`}>{labels.message}</label>
       <textarea
         id={`${id}-message`}
         className={`${field} ${dark ? "h-[135px] py-3" : roomy ? "h-[150px] py-3.5" : "h-[122px] py-3.5"} resize-none`}
-        placeholder={placeholder}
+        placeholder={placeholder ?? labels.message}
         maxLength={5000}
         value={message}
         onChange={(e) => setMessage(e.target.value)}
@@ -149,7 +155,7 @@ export function ContactForm({
           dark ? "h-[57px] bg-white text-[20px] text-black" : "h-[52px] bg-black text-[18px] text-white"
         } ${canSend ? "opacity-100 hover:opacity-85" : "opacity-40 cursor-not-allowed"}`}
       >
-        {status === "sending" ? "SENDING…" : "SEND"}
+        {status === "sending" ? (es ? "ENVIANDO…" : "SENDING…") : (es ? "ENVIAR" : "SEND")}
       </button>
     </form>
   );
