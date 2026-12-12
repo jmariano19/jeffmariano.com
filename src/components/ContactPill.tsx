@@ -38,7 +38,11 @@ export function ContactForm({
 }) {
   const dark = tone === "dark";
   const es = locale === "es";
-  const labels = es ? { name: "Nombre", email: "Correo electrónico", message: "Mensaje" } : { name: "Name", email: "Email", message: "Message" };
+  const consulting = source === "consulting";
+  const messageLabel = consulting
+    ? (es ? "¿Dónde se atascan las solicitudes? (opcional)" : "Where do requests get stuck? (optional)")
+    : (es ? "Mensaje" : "Message");
+  const labels = es ? { name: "Nombre", email: "Correo electrónico" } : { name: "Name", email: "Email" };
   const sendError = es ? "No se pudo enviar. Inténtalo de nuevo o escríbeme directamente." : "Couldn’t send right now. Please try again.";
 
   const [name, setName] = useState("");
@@ -48,10 +52,12 @@ export function ContactForm({
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const [invalidField, setInvalidField] = useState<"name" | "email" | null>(null);
   const id = useId();
 
   const valid = name.trim().length > 0 && EMAIL_RE.test(email.trim());
-  const canSend = valid && status !== "sending";
+  const canSend = (consulting || valid) && status !== "sending";
 
   useEffect(() => {
     if (autoFocus) nameRef.current?.focus();
@@ -60,6 +66,16 @@ export function ContactForm({
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!canSend) return;
+    setInvalidField(null);
+    if (consulting && !valid) {
+      const field = name.trim() ? "email" : "name";
+      setInvalidField(field);
+      setError(field === "name"
+        ? (es ? "Escribe tu nombre." : "Enter your name.")
+        : (es ? "Escribe un correo electrónico válido." : "Enter a valid email address."));
+      (field === "name" ? nameRef : emailRef).current?.focus();
+      return;
+    }
     setStatus("sending");
     setError("");
     try {
@@ -71,6 +87,7 @@ export function ContactForm({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Couldn't send right now. Please try again.");
       setStatus("sent");
+      if (consulting) window.gtag?.("event", "generate_lead", { lead_source: "consultant_walkthrough", language: locale });
       setName("");
       setEmail("");
       setMessage("");
@@ -83,8 +100,8 @@ export function ContactForm({
   if (status === "sent") {
     return (
       <div className={`px-2 text-center ${roomy ? "py-16" : "py-8"}`} role="status">
-        <p className="text-[20px] font-semibold tracking-[-0.03em]">{es ? "Gracias. Tu mensaje se envió." : "Thanks, message sent."}</p>
-        <p className={`mt-2 text-[15px] ${dark ? "text-white/60" : "text-black/60"}`}>{es ? "Te responderé pronto." : "I’ll get back to you soon."}</p>
+        <p className="text-[20px] font-semibold tracking-[-0.03em]">{consulting ? (es ? "Recibí tu solicitud." : "Your request is in.") : (es ? "Gracias. Tu mensaje se envió." : "Thanks, message sent.")}</p>
+        <p className={`mt-2 text-[15px] ${dark ? "text-white/60" : "text-black/60"}`}>{consulting ? (es ? "Te escribiré para acordar un horario." : "I’ll email you to find a time.") : (es ? "Te responderé pronto." : "I’ll get back to you soon.")}</p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
@@ -103,22 +120,29 @@ export function ContactForm({
 
   return (
     <form onSubmit={submit} noValidate className={`flex flex-col ${dark ? "gap-4" : roomy ? "gap-3" : "gap-[14px]"}`}>
-      <label className="sr-only" htmlFor={`${id}-name`}>{labels.name}</label>
+      <label className={consulting ? "-mb-3 px-1 text-sm font-medium" : "sr-only"} htmlFor={`${id}-name`}>{labels.name}</label>
       <input
         ref={nameRef}
         id={`${id}-name`}
         className={`${field} ${lineH}`}
-        placeholder={labels.name}
+        placeholder={consulting ? undefined : labels.name}
+        required={consulting}
+        aria-invalid={invalidField === "name" || undefined}
+        aria-describedby={invalidField === "name" ? `${id}-error` : undefined}
         autoComplete="name"
         maxLength={120}
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
-      <label className="sr-only" htmlFor={`${id}-email`}>{labels.email}</label>
+      <label className={consulting ? "-mb-3 px-1 text-sm font-medium" : "sr-only"} htmlFor={`${id}-email`}>{labels.email}</label>
       <input
         id={`${id}-email`}
         className={`${field} ${lineH}`}
-        placeholder={labels.email}
+        ref={emailRef}
+        placeholder={consulting ? undefined : labels.email}
+        required={consulting}
+        aria-invalid={invalidField === "email" || undefined}
+        aria-describedby={invalidField === "email" ? `${id}-error` : undefined}
         type="email"
         autoComplete="email"
         inputMode="email"
@@ -126,11 +150,11 @@ export function ContactForm({
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
-      <label className="sr-only" htmlFor={`${id}-message`}>{labels.message}</label>
+      <label className={consulting ? "-mb-3 px-1 text-sm font-medium" : "sr-only"} htmlFor={`${id}-message`}>{messageLabel}</label>
       <textarea
         id={`${id}-message`}
         className={`${field} ${dark ? "h-[135px] py-3" : roomy ? "h-[150px] py-3.5" : "h-[122px] py-3.5"} resize-none`}
-        placeholder={placeholder ?? labels.message}
+        placeholder={placeholder ?? messageLabel}
         maxLength={5000}
         value={message}
         onChange={(e) => setMessage(e.target.value)}
@@ -146,7 +170,7 @@ export function ContactForm({
         name="company"
       />
 
-      {error && <p className={`px-1 text-[14px] ${dark ? "text-[#ff9b8f]" : "text-[#b42318]"}`} role="alert">{error}</p>}
+      {error && <p id={`${id}-error`} className={`px-1 text-[14px] ${dark ? "text-[#ff9b8f]" : "text-[#b42318]"}`} role="alert">{error}</p>}
 
       <button
         type="submit"
@@ -155,7 +179,7 @@ export function ContactForm({
           dark ? "h-[57px] bg-white text-[20px] text-black" : "h-[52px] bg-black text-[18px] text-white"
         } ${canSend ? "opacity-100 hover:opacity-85" : "opacity-40 cursor-not-allowed"}`}
       >
-        {status === "sending" ? (es ? "ENVIANDO…" : "SENDING…") : (es ? "ENVIAR" : "SEND")}
+        {status === "sending" ? (es ? "ENVIANDO…" : "SENDING…") : (consulting ? (es ? "Solicitar mi llamada" : "Request my free call") : (es ? "ENVIAR" : "SEND"))}
       </button>
     </form>
   );
